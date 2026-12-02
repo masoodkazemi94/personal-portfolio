@@ -7,7 +7,7 @@ to the session (`GET /api/auth/csrf`) sent back in the `X-CSRF-Token` header. `/
 from __future__ import annotations
 
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, Request
@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app import rate_limit, security
 from app import dashboard as dash
 from app import unified_auth as ua
+from app.chande import CHANDE_SYMBOLS
 from app.db import get_db
 from app.config import PRICE_MANUAL_REFRESH_MINUTES
 from app.debts import debt_rows
@@ -272,4 +273,41 @@ async def api_home(request: Request, db: Session = Depends(get_db)):
         "rows": rows,
         "empty": not rows and debt_total == 0,
         "generated_at": now.isoformat(),
+    })
+
+
+def _plain_decimal(value: Decimal) -> str:
+    text = format(Decimal(value), "f")
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text
+
+
+def _iso_utc(value: datetime | None) -> str | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.isoformat()
+
+
+@router.get("/prices")
+async def api_prices(request: Request, db: Session = Depends(get_db)):
+    """Every stored market price, including assets this user does not hold."""
+    if get_authenticated_user(request, db) is None:
+        return _json({"error": "login required"}, status_code=401)
+    stored = load_prices(db)
+    order = [key for key in CHANDE_SYMBOLS if key in stored]
+    order.extend(sorted(key for key in stored if key not in CHANDE_SYMBOLS))
+    return _json({
+        "prices": [
+            {
+                "key": key,
+                "symbol": CHANDE_SYMBOLS.get(key),
+                "price_toman": _plain_decimal(stored[key].price_toman),
+                "source_updated_at": stored[key].source_updated_at,
+                "fetched_at": _iso_utc(stored[key].fetched_at),
+            }
+            for key in order
+        ],
     })
