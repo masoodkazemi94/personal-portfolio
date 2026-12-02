@@ -30,6 +30,7 @@ CHANDE_SYMBOLS = {
     "doge": "DOGE",
     "matic": "MATIC",
     "usd": "USD",
+    "eur": "EUR",
 }
 
 

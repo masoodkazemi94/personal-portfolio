@@ -21,6 +21,7 @@ def _tgju_payload():
         "rob": "778,300,000",
         "gerami": "390,000,000",
         "silver_999": "4,506,100",
+        "price_eur": "3,218,700",
         "crypto-bitcoin": "58746.68",
         "crypto-ethereum": "1626.59",
         "crypto-solana": "69.83",
@@ -31,13 +32,13 @@ def _tgju_payload():
 
 
 def _navasan_payload():
-    vals = {"usd_sell": "304700", "18ayar": "26719800", "sekkeh": "271890000", "bahar": "262025000",
+    vals = {"usd_sell": "304700", "eur": "321870", "18ayar": "26719800", "sekkeh": "271890000", "bahar": "262025000",
             "nim": "143810000", "rob": "77830000", "gerami": "39000000", "btc": "58746", "eth": "1626"}
     return {k: {"value": v, "date": "1405-09-08 12:00:00"} for k, v in vals.items()}
 
 
 def _bonbast_payload():
-    return {"usd1": "304000", "gol18": "26686365", "emami1": "272500000", "azadi1": "262000000",
+    return {"usd1": "304000", "eur1": "321000", "gol18": "26686365", "emami1": "272500000", "azadi1": "262000000",
             "azadi1_2": "144000000", "azadi1_4": "78000000", "azadi1g": "39000000", "bitcoin": "58659.75",
             "last_modified": "November 29, 2026 09:09"}
 
@@ -95,6 +96,7 @@ def test_bonbast_and_chande_down_falls_back_to_tgju(client):
     by_key, _ = _run({**BONBAST_DOWN, "chande.net": _resp(403), "tgju.org": _resp(200, _tgju_payload())})
     assert set(by_key) == set(CHANDE_SYMBOLS)
     assert by_key["usd"].price_toman == Decimal("304700")
+    assert by_key["eur"].price_toman == Decimal("321870")
     assert by_key["gold"].price_toman == Decimal("26719800")
     assert by_key["coin_emami"].price_toman == Decimal("271890000")
     assert by_key["silver"].price_toman == Decimal("450610")  # silver_999 is rial per gram
@@ -112,6 +114,7 @@ def test_bonbast_chande_tgju_down_falls_back_to_navasan(client):
             "navasan.tech": _resp(200, _navasan_payload()),
         })
     assert by_key["usd"].price_toman == Decimal("304700")
+    assert by_key["eur"].price_toman == Decimal("321870")
     assert by_key["coin_gram"].price_toman == Decimal("39000000")
     assert by_key["btc"].price_toman == Decimal("58746") * Decimal("304700")
     assert by_key["silver"].price_toman == Decimal("450000")  # stored
@@ -134,6 +137,7 @@ def test_bonbast_first_then_chande_fills_the_rest(client):
     assert posted["param"] == "abc,tOfmd,2026-11-29-09-07-54"
     assert set(by_key) == set(CHANDE_SYMBOLS)
     assert by_key["usd"].price_toman == Decimal("304000")
+    assert by_key["eur"].price_toman == Decimal("321000")
     assert by_key["coin_half"].price_toman == Decimal("144000000")
     assert by_key["btc"].price_toman == (Decimal("58659.75") * Decimal("304000")).quantize(Decimal("1"))
     assert by_key["silver"].price_toman == (Decimal("14000000") / Decimal("31.1034768")).quantize(Decimal("1"))
