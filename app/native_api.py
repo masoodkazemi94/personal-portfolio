@@ -235,12 +235,12 @@ async def api_home(request: Request, db: Session = Depends(get_db)):
         share = (row.value_toman / total * Decimal("100")).quantize(Decimal("0.1"))
         chip, _sort = dash.asset_week_change(row, week_prices)
         places = ASSET_META[row.key]["qty_places"]
-        qty = (format_usd(row.quantity, fixed=True) if row.key == "usd"
+        qty = (format_usd(row.quantity, fixed=True) if row.key in ("usd", "eur")
                else format_qty(row.quantity, places if row.key not in ("car", "cash") else 0))
         spark = dash.sparkline(row.key, row.name_fa, trends.get(row.key, []), chip, 72)
         rows.append({
             "key": row.key, "name_fa": row.name_fa,
-            "quantity_label": qty, "unit_fa": "دلار" if row.key == "usd" else row.unit_fa,
+            "quantity_label": qty, "unit_fa": {"usd": "دلار", "eur": "یورو"}.get(row.key, row.unit_fa),
             "value_label": format_toman(row.value_toman), "share_label": format_share_label(share),
             "share": float(share), "chip": chip, "has_price": row.unit_price is not None,
             "unit_price": unit_price_parts(row.key, row.unit_price),

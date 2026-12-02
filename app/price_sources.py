@@ -26,6 +26,7 @@ Found = dict[str, tuple[Decimal, str | None]]
 # bonbast /json: toman; gold per gram; bitcoin in USD. No silver, eth, sol, ada, doge, matic.
 _BONBAST_TOMAN = {
     "usd": "usd1",
+    "eur": "eur1",
     "gold": "gol18",
     "coin_emami": "emami1",
     "coin_bahar": "azadi1",
@@ -40,6 +41,7 @@ _BONBAST_PARAM = re.compile(r'param:\s*"([^"]+)"')
 # tgju ajax.json: rial prices (per gram for gold/silver); crypto in USD.
 _TGJU_RIAL = {
     "usd": "price_dollar_rl",
+    "eur": "price_eur",
     "gold": "geram18",
     "coin_emami": "sekee",
     "coin_bahar": "sekeb",
@@ -59,6 +61,7 @@ _TGJU_USD = {
 # navasan /latest: toman prices; btc/eth in USD. No silver, sol, ada, doge, matic.
 _NAVASAN_TOMAN = {
     "usd": "usd_sell",
+    "eur": "eur",
     "gold": "18ayar",
     "coin_emami": "sekkeh",
     "coin_bahar": "bahar",

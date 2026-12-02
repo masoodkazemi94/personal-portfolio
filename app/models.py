@@ -36,6 +36,7 @@ class User(Base):
     _legacy_doge: Mapped[Decimal] = mapped_column("doge", Numeric(20, 8), default=Decimal("0"))
     _legacy_matic: Mapped[Decimal] = mapped_column("matic", Numeric(20, 8), default=Decimal("0"))
     _legacy_usd: Mapped[Decimal] = mapped_column("usd", Numeric(20, 8), default=Decimal("0"))
+    _legacy_eur: Mapped[Decimal] = mapped_column("eur", Numeric(20, 8), default=Decimal("0"))
     _legacy_cash_toman: Mapped[Decimal] = mapped_column("cash_toman", Numeric(20, 2), default=Decimal("0"))
     car_toman: Mapped[Decimal] = mapped_column(Numeric(20, 2), default=Decimal("0"))
     _legacy_car_count: Mapped[int] = mapped_column("car_count", default=0)
@@ -78,7 +79,7 @@ class User(Base):
         setattr(self, f"_legacy_{key}", int(qty) if key in INT_HOLDING_KEYS else qty)
 
 
-HOLDING_KEYS: tuple[str, ...] = ('gold_grams', 'coin_emami', 'coin_bahar', 'coin_half', 'coin_quarter', 'coin_gram', 'silver_grams', 'btc', 'ada', 'eth', 'sol', 'doge', 'matic', 'usd', 'cash_toman', 'car_count')
+HOLDING_KEYS: tuple[str, ...] = ('gold_grams', 'coin_emami', 'coin_bahar', 'coin_half', 'coin_quarter', 'coin_gram', 'silver_grams', 'btc', 'ada', 'eth', 'sol', 'doge', 'matic', 'usd', 'eur', 'cash_toman', 'car_count')
 INT_HOLDING_KEYS = frozenset({"car_count"})
 
 
